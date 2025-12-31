@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ağ Yolu Optimizasyonu - Network Path Optimization</title>
+    <meta name="description"
+        content="Genetik Algoritmalar, Karınca Kolonisi Optimizasyonu ve Yapay Zeka kullanarak ağlarda gelişmiş yol optimizasyon sistemi">
+    <link rel="stylesheet" href="/static/css/style.css">
+    </head>
+
+<body>
+    <header>
+        <div class="header-content">
+            <div>
+                <h1>🌐 Bilgisayar ağları grup ( 4 )</h1>
+
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="stat-nodes">0</div>
+                <div class="stat-label">Düğüm Sayısı</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-edges">0</div>
+                <div class="stat-label">Bağlantı Sayısı</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-density">0%</div>
+                <div class="stat-label">Ağ Yoğunluğu</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-time">-</div>
+                <div class="stat-label">İşlem Süresi</div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="controls-panel">
+                <div class="card fade-in">
+                    <div class="card-header">
+
+                        <h2 class="card-title">Ağ Oluşturma</h2>
+                    </div>
+
+
+
+                    <div class="form-group">
+                        <label>Veri Kaynağı (Data Source)</label>
+                        <div
+                            style="padding: 0.8rem; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: var(--text-primary);">
+                            Dosyadan Yükle (Load from CSV)
+                        </div>
+                    </div>
+
+
+
+                    <div id="file-input-msg"
+                        style="padding: 1rem; background: rgba(0, 242, 254, 0.1); border-radius: 8px; margin-bottom: 1rem; border: 1px dashed var(--accent-cyan);">
+                        <p style="font-size: 0.9rem; color: var(--accent-cyan); margin-bottom: 0.5rem;">📁 Proje
+                            Dosyaları Kullanılacak:</p>
+                        <ul style="font-size: 0.8rem; color: var(--text-secondary); list-style-type: none;">
+                            <li>• BSM307...NodeData.csv</li>
+                            <li>• BSM307...EdgeData.csv</li>
+                            <li>• BSM307...DemandData.csv</li>
+                        </ul>
+                    </div>
+
+                    <button class="btn btn-primary" id="btn-generate">
+                        Ağ Oluştur
+                    </button>
+                </div>
+
+
+
+
+
+
+            </div>
+
+            <div class="visualization-panel">
+                <div class="card fade-in">
+                    <div class="card-header">
+
+                        <h2 class="card-title">Ağ Görselleştirme</h2>
+                    </div>
+
+                    <div id="network-canvas"></div>
+
+                    <div class="results-container" id="results-container" style="display: none;">
+                        <h3 style="margin-bottom: 1rem; color: var(--accent-cyan);">Optimizasyon Sonuçları</h3>
+
+                        <div class="metric-row">
+                            <span class="metric-label">Kullanılan Algoritma:</span>
+                            <span class="metric-value" id="result-algorithm">-</span>
+                        </div>
+
+                        <div class="metric-row">
+                            <span class="metric-label">Yol Uzunluğu:</span>
+                            <span class="metric-value" id="result-path-length">-</span>
+                        </div>
+
+                        <div class="metric-row">
+                            <span class="metric-label">Genel Skor:</span>
+                            <span class="metric-value" id="result-cost">-</span>
+                        </div>
+
+                        <div class="metric-row">
+                            <span class="metric-label">Toplam Gecikme:</span>
+                            <span class="metric-value" id="result-delay">-</span>
+                        </div>
+
+                        <div class="metric-row">
+                            <span class="metric-label">Toplam Güvenilirlik:</span>
+                            <span class="metric-value" id="result-reliability">-</span>
+                        </div>
+
+                        <div class="metric-row">
+                            <span class="metric-label">Kaynak Maliyeti:</span>
+                            <span class="metric-value" id="result-resource">-</span>
+                        </div>
+                        
+                        <div class="metric-row">
+                            <span class="metric-label">İstenen Bant Genişliği:</span>
+                            <span class="metric-value" id="result-bandwidth">-</span>
+                        </div>
+
+                        <div class="metric-row">
+                            <span class="metric-label">İşlem Süresi:</span>
+                            <span class="metric-value" id="result-time">-</span>
+                        </div>
+                    </div>
+
+
+                </div>
+
+                <div class="card fade-in" id="comparison-card" style="display: none;">
+                    <div class="card-header">
+
+                        <h2 class="card-title">Algoritma Karşılaştırması</h2>
+                    </div>
+
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Algoritma</th>
+                                <th>Genel Skor</th>
+                                <th>Gecikme</th>
+                                <th>Güvenilirlik</th>
+                                <th>Kaynak Maliyeti</th>
+                                <th>Süre (sn)</th>
+                                <th>Yol Uzunluğu</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparison-results">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card fade-in" id="testing-card" style="display: none;">
+                    <div class="card-header">
+
+                        <h2 class="card-title">İstatistiksel Test Sonuçları</h2>
+                    </div>
+
+                    <div id="testing-results"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card fade-in" style="margin-top: 1.5rem;">
+            <div class="card-header">
+
+                <h2 class="card-title">Yol Optimizasyonu</h2>
+            </div>
+
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1rem; align-items: start;">
+                <div>
+                    <div class="form-group" style="margin-bottom: 0.5rem;">
+                        <label for="source-node">S (Kaynak)</label>
+                        <input type="number" id="source-node" value="0" min="0">
+                    </div>
+                </div>
+                <div>
+                    <div class="form-group" style="margin-bottom: 0.5rem;">
+                        <label for="dest-node">D (Hedef)</label>
+                        <input type="number" id="dest-node" value="249" min="0">
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="form-group" style="margin-bottom: 0.5rem;">
+                        <label for="bandwidth-input">Bant Genişliği</label>
+                        <input type="number" id="bandwidth-input" placeholder="Oto (CSV)" min="0">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="form-group" style="margin-bottom: 0.5rem;">
+                        <label for="algorithm">Algoritma</label>
+                        <select id="algorithm">
+                            <option value="GA">Genetik Algoritma (GA)</option>
+                            <option value="QL">Q-Learning (QL)</option>
+                            <option value="SA">Benzetilmiş Tavlama (SA)</option>
+                            <option value="TS">Tabu Arama (TS)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <hr style="border: none; border-top: 1px solid var(--card-border); margin: 0.8rem 0;">
+
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: end;">
+
+                <div>
+                    <div style="margin-bottom: 0.5rem;">
+                        <span style="font-size: 0.9rem; color: var(--text-secondary); font-weight: 600;">Ağırlıklar
+                            (Weights)</span>
+                        <span style="float: right; font-size: 0.8rem; color: var(--accent-cyan);">Toplam: <span
+                                id="weights-sum">1.00</span></span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="weight-delay" style="font-size: 0.75rem;">Gecikme <span id="delay-value"
+                                    class="range-value"
+                                    style="float: right; font-size: 0.75rem; padding: 0 4px;">0.33</span></label>
+                            <input type="range" id="weight-delay" min="0" max="1" step="0.01" value="0.33"
+                                style="height: 4px;">
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="weight-reliability" style="font-size: 0.75rem;">Güvenilirlik <span
+                                    id="reliability-value" class="range-value"
+                                    style="float: right; font-size: 0.75rem; padding: 0 4px;">0.33</span></label>
+                            <input type="range" id="weight-reliability" min="0" max="1" step="0.01" value="0.33"
+                                style="height: 4px;">
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="weight-resource" style="font-size: 0.75rem;">Kaynak <span id="resource-value"
+                                    class="range-value"
+                                    style="float: right; font-size: 0.75rem; padding: 0 4px;">0.34</span></label>
+                            <input type="range" id="weight-resource" min="0" max="1" step="0.01" value="0.34"
+                                style="height: 4px;">
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;">
+                    <button class="btn btn-success" id="btn-optimize" style="margin-top: 0; padding: 0.8rem;">
+                        Optimize
+                    </button>
+
+                    <button class="btn btn-secondary" id="btn-compare" style="margin-top: 0; padding: 0.8rem;">
+                        Karşılaştır
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card fade-in" style="margin-top: 1.5rem;">
+            <div class="card-header">
+
+                <h2 class="card-title">Kapsamlı Testler</h2>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 200px; gap: 2rem; align-items: end;">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="num-tests">Test Sayısı</label>
+                    <input type="number" id="num-tests" value="20" min="5" max="100">
+                </div>
+
+                <button class="btn btn-primary" id="btn-run-tests" style="margin-top: 0; padding: 0.8rem;">
+                    Testleri Çalıştır
+                </button>
+            </div>
+        </div>
+
+        <div class="card fade-in" style="margin-top: 1.5rem;">
+            <div class="card-header">
+                <h2 class="card-title">Talep Listesi (Demand List)</h2>
+                <button class="btn btn-sm btn-secondary" onclick="uygulama.talepleriYukle()"
+                    style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+                    Listeyi Yenile
+                </button>
+            </div>
+
+            <div
+                style="max-height: 300px; overflow-y: auto; overflow-x: hidden; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px;">
+                <table class="comparison-table" style="margin-top: 0;">
+                    <thead style="position: sticky; top: 0; background: #1a1a2e; z-index: 10;">
+                        <tr>
+                            <th>Kaynak (S)</th>
+                            <th>Hedef (D)</th>
+                            <th>Talep (Mbps)</th>
+                            <th style="width: 100px;">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="demand-list-body">
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--text-secondary); padding: 2rem;">
+                                Talepler yükleniyor...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="toast" id="toast">
+            <span id="toast-message"></span>
+        </div>
+
+        <script src="/static/lib/d3.v7.min.js"></script>
+        <script src="/static/lib/globe.gl.min.js"></script>
+        <script src="/static/js/app.js"></script>
+        <script>
+            function toggleGenerationInputs() {
+                const source = document.getElementById('data-source').value;
+                const randomInputs = document.getElementById('random-generation-inputs');
+                const fileMsg = document.getElementById('file-input-msg');
+
+                if (source === 'file') {
+                    randomInputs.style.display = 'none';
+                    fileMsg.style.display = 'block';
+                } else {
+                    randomInputs.style.display = 'block';
+                    fileMsg.style.display = 'none';
+                }
+            }
+        </script>
+</body>
+
+</html>
